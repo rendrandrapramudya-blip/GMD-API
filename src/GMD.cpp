@@ -67,14 +67,14 @@ geode::Result<std::string> ImportGmdFile::getLevelData() const {
     }
     switch (m_type.value()) {
         case GmdFileType::Gmd: {
-            return file::readString(m_path.native()).mapErr([this](auto const& err) {
+            return file::readString(m_path.string()).mapErr([this](auto const& err) {
                 return fmt::format("Unable to read {}: {}", m_path.string(), err);
             });
         } break;
 
         case GmdFileType::Lvl: {
             GEODE_UNWRAP_INTO(
-                auto data, file::readBinary(m_path.native())
+                auto data, file::readBinary(m_path.string())
                     .mapErr([this](auto const& err) { return fmt::format("Unable to read {}: {}", m_path.string(), err); })
             );
             unsigned char* unzippedData;
@@ -97,7 +97,7 @@ geode::Result<std::string> ImportGmdFile::getLevelData() const {
         case GmdFileType::Gmd2: {
             try {
                 GEODE_UNWRAP_INTO(
-                    auto unzip, file::Unzip::create(m_path.native())
+                    auto unzip, file::Unzip::create(m_path.string())
                         .mapErr([](auto const& err) { return fmt::format("Unable to read file: {}", err); })
                 );
 
@@ -148,7 +148,7 @@ geode::Result<std::string> ImportGmdFile::getLevelData() const {
                     if (std::filesystem::exists(oldSongPath)) {
                         std::filesystem::rename(songTargetPath, oldSongPath);
                     }
-                    (void)file::writeBinary(songTargetPath.native(), songData);
+                    (void)file::writeBinary(songTargetPath.string(), songData);
                 }
 
                 GEODE_UNWRAP_INTO(
@@ -274,7 +274,7 @@ geode::Result<ByteVector> ExportGmdFile::intoBytes() const {
                 auto path = std::filesystem::path(std::string(m_level->getAudioFileName()));
                 json["song-file"] = path.filename().string();
                 json["song-is-custom"] = m_level->m_songID;
-                GEODE_UNWRAP(zip.addFrom(path.native()).mapErr([](auto const& err) {
+                GEODE_UNWRAP(zip.addFrom(path.string()).mapErr([](auto const& err) {
                     return fmt::format("Unable to add song to zip: {}", err);
                 }));
             }
@@ -296,7 +296,7 @@ geode::Result<ByteVector> ExportGmdFile::intoBytes() const {
 
 geode::Result<> ExportGmdFile::intoFile(std::filesystem::path const& path) const {
     GEODE_UNWRAP_INTO(auto data, this->intoBytes());
-    GEODE_UNWRAP(file::writeBinary(path.native(), data).mapErr([](auto const& err) {
+    GEODE_UNWRAP(file::writeBinary(path.string(), data).mapErr([](auto const& err) {
         return fmt::format("Unable to write file: {}", err);
     }));
     return Ok();
