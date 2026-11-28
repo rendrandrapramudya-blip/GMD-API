@@ -6,7 +6,7 @@ static void removeNullbytesFromString(std::string& str) {
     }
 }
 
-auto ::handlePlistDataForParsing(std::string& value) -> bool {
+auto handlePlistDataForParsing(std::string& value) -> bool {
     removeNullbytesFromString(value);
 
     // add gjver if it's missing as otherwise DS_Dictionary fails to load the data
