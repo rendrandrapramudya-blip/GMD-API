@@ -30,7 +30,7 @@ ImportGmdList& ImportGmdList::setType(GmdListFileType type) {
 }
 
 Result<Ref<GJLevelList>> ImportGmdList::intoList() {
-    GEODE_UNWRAP_INTO(auto data, file::readString(m_impl->path.native())
+    GEODE_UNWRAP_INTO(auto data, file::readString(m_impl->path.string())
         .mapErr([this](auto const& err) { return fmt::format("Unable to read {}: {}", m_impl->path.string(), err); })
     );
     handlePlistDataForParsing(data);
@@ -79,7 +79,7 @@ geode::Result<geode::ByteVector> ExportGmdList::intoBytes() const {
 
 geode::Result<> ExportGmdList::intoFile(std::filesystem::path const& path) const {
     GEODE_UNWRAP_INTO(auto data, this->intoBytes());
-    GEODE_UNWRAP(file::writeBinary(path.native(), data).mapErr([](auto const& err) {
+    GEODE_UNWRAP(file::writeBinary(path.string(), data).mapErr([](auto const& err) {
         return fmt::format("Unable to write file: {}", err);
     }));
     return Ok();
